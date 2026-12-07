@@ -8,8 +8,24 @@ A download tool for US stock daily data (stocks, ETFs and indexes).
 [![npm download](https://img.shields.io/npm/dm/w-dwdata-usstock.svg)](https://npmjs.org/package/w-dwdata-usstock) 
 [![jsdelivr download](https://img.shields.io/jsdelivr/npm/hm/w-dwdata-usstock.svg)](https://www.jsdelivr.com/package/npm/w-dwdata-usstock)
 
-## Documentation
-To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwdata-usstock/global.html).
+## 定位
+美股(個股、ETF、指數)日線下載、還原、落檔與同步工具
+
+## 何時用 / 不適用
+- 適用:下載美股個股、ETF 與指數(如 `^GSPC`)之日線,並取得依除權息與分割還原之價格.
+- 適用:直接用 `BRK.B` 之股別寫法,本套件轉成來源所用之 `BRK-B`.
+- 適用:把日線整檔覆寫存成 JSON 檔,或定時同步長期更新.
+- 不適用:台股請用 `w-dwdata-twstock`;`BTC-USD`、`EURUSD=X`、`ES=F` 等代號在本套件被拒,請用 `w-dwdata-yahoo`.
+- 不適用:只提供日線(`interval=1d`),不含盤前盤後與分時資料.
+
+## API 一覽
+<!-- wpt:api:start files=WDwdataUsstock.mjs -->
+
+| 名稱 | 參數 | 說明 |
+| --- | --- | --- |
+| WDwdataUsstock |  | 美股(個股、ETF、指數)日線之下載、還原與落檔工具。以本套件之市場描述(代號規則，見normalizeSymbol)建立共用核心w-dwdata-yahoo之四個函數；請求、重試、節制、解析、還原、落檔、選項與回傳值之語意皆同核心(見w-dwdata-yahoo之README與文件)，本市場無專屬之選項。 |
+
+<!-- wpt:api:end -->
 
 ## Installation
 
@@ -63,6 +79,53 @@ async function test() {
 test()
 ```
 
+## 用法
+
+下例以本機假伺服器代替資料來源,離線可執行;實際使用時不給 `endpoint`,即向來源請求(需連網).
+
+```alias
+import http from 'http'
+import WDwdataUsstock from 'w-dwdata-usstock/src/WDwdataUsstock.mjs'
+
+let { getCode, downloadData } = WDwdataUsstock()
+
+//來源所用之代號(不連網): 股別之點轉連字號
+console.log(getCode('brk.b'), getCode('^gspc'))
+// => BRK-B ^GSPC
+
+//本機假伺服器: 回應兩個交易日之合成日線, 並記下收到之路徑
+let paths = []
+let ts = (day) => Date.parse(`${day}T14:30:00Z`) / 1000 //紐約09:30
+let body = {
+    chart: {
+        result: [{
+            meta: { currency: 'USD', gmtoffset: -18000 },
+            timestamp: [ts('2020-01-02'), ts('2020-01-03')],
+            indicators: {
+                quote: [{ open: [10, 11], high: [12, 13], low: [9, 10], close: [11, 12], volume: [1000, 2000] }],
+                adjclose: [{ adjclose: [5.5, 6] }],
+            },
+        }],
+        error: null,
+    },
+}
+let server = http.createServer((req, res) => {
+    paths.push(req.url.split('?')[0])
+    res.end(JSON.stringify(body))
+})
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+let opt = { endpoint: `http://127.0.0.1:${server.address().port}/v8/finance/chart/`, timeInterval: 0 }
+
+//下載日線(含兩端)
+let rows = await downloadData('BRK.B', '2020-01-01', '2020-01-31', opt)
+console.log(paths[0])
+// => /v8/finance/chart/BRK-B
+console.log(rows.length, rows[0].time, rows[0].CloseAdj)
+// => 2 2020-01-02T00:00:00 5.5
+
+server.close()
+```
+
 ## Shared core
 
 本套件為共用核心 [w-dwdata-yahoo](https://github.com/yuda-lyu/w-dwdata-yahoo) 之美股版本：`WDwdataUsstock()` 以本套件之市場描述(下節之代號規則)建立核心之 `{ downloadData, saveData, syncData, getCode }`。本套件**沒有市場專屬之選項**。
@@ -105,3 +168,6 @@ test()
 ## Tests
 
 `npm test`(只連本機之假伺服器，不連來源)。連網之手動核對：`node test/tools/liveNetwork.mjs`(約 5 個請求；全部通過離開碼 0)。
+
+## Documentation
+To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwdata-usstock/global.html).
