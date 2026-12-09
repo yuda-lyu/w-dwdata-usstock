@@ -1,11 +1,11 @@
 {
   "name": "w-dwdata-usstock",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "美股(個股、ETF、指數)日線下載、還原、落檔與同步工具",
   "main": "dist/w-dwdata-usstock.umd.js",
   "dependencies": {
-    "w-dwdata-yahoo": "^1.0.14",
-    "wsemi": "^1.9.110"
+    "w-dwdata-yahoo": "^1.0.15",
+    "wsemi": "^1.9.111"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
