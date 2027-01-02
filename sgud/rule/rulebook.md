@@ -34,7 +34,7 @@
 ### U2 相依與dist
 
 - `dependencies`:`w-dwdata-yahoo ^1.0.1`、`wsemi ^1.9.90`;不依賴axios;不用`peerDependencies`.
-- `toolg/gDistRollup.mjs`(自有套件之發布與建置腳本之標準寫法):`fns: 'WDwdataUsstock.mjs'`、`hookNameDist`回`'w-dwdata-usstock'`、`external`只列`path`、`fs`;dist沿深層引用打包核心.
+- `toolg/gDistRollup.mjs`(自有套件之發布與建置腳本之標準寫法):`fns: 'WDwdataUsstock.mjs'`、`hookNameDist`回`'w-dwdata-usstock'`、`external`只列Node內建之`path`、`fs`、`zlib`、`crypto`(後兩者為核心內嵌之`w-dwdata-source`所用);dist沿深層引用打包核心.
 - **核心之任何修正須待本套件重建發布,才到達以`main`(dist)引用者**:核心發布即連動重建本套件.dist內嵌核心時,請求節制以`globalThis[Symbol.for('w-dwdata-yahoo.gate.v1')]`與同一行程之其他內嵌核心者共用(核心帳本W18).
 - 驗證:於套件之副本執行`node toolg/gDistRollup.mjs`(不改本庫之`dist/`),產物之`require`與`import`皆可載入,`getCode('BRK.B')`為`'BRK-B'`.
 

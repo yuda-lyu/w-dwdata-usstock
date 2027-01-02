@@ -2,7 +2,7 @@
 
 本檔為當前已開發功能之最新狀態(現況),接續工作時先讀此檔.只記現況,過程寫入`sgud/exp/experience.md`;規則(藍圖)見`sgud/rule/rulebook.md`.
 
-版本以`package.json`為準,`dist/`、`docs/`由發布列產製.本套件為共用核心`w-dwdata-yahoo`(現用1.0.27)之市場套件:`src/`只有市場描述`market.mjs`與入口`WDwdataUsstock.mjs`.
+版本以`package.json`為準,`dist/`、`docs/`由發布列產製.本套件為共用核心`w-dwdata-yahoo`(現用1.0.30)之市場套件:`src/`只有市場描述`market.mjs`與入口`WDwdataUsstock.mjs`.
 
 ## 功能與狀態
 
@@ -17,6 +17,7 @@
 
 ## 最近一次驗證
 
+- 2027-01-02:核心1.0.30(請求與同步改用`w-dwdata-source`,停抓、轉址、`Retry-After`之改變見核心README〈Breaking changes〉)、wsemi 1.9.137、Node 26.15.1,`npm test`全套8案綠;`src`未改,打包設定補列`zlib`、`crypto`.未對真實來源實跑.
 - 2026-12-29:核心1.0.27、wsemi 1.9.129、Node 26.15.1,`npm test`全套8案綠;`test/tools/liveNetwork.mjs`對真實來源3案通過.`src`未改.以下為較早之驗證.
 - 日期:2026-11-30(改為核心之薄包裝;核心`w-dwdata-yahoo` 1.0.1、`wsemi` 1.9.90、Node 24.22.1).
 - 測試:`npm test`全套8案(unit 4、api 4)綠;全套平行連跑5次、`api-entrances`單檔20次皆綠;於`npm pack`安裝之套件目錄(解析守門)全套8案綠.
